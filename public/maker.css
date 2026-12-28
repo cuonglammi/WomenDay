@@ -97,3 +97,7 @@ progress { width: 100%; height: 10px; accent-color: var(--thread-deep); }
     .preview { display: grid; grid-template-rows: 1fr auto; position: sticky; top: 40px; width: 360px; height: min(100vh - 80px, 780px); background: none; }
     .preview iframe { border: 8px solid var(--cotton); border-radius: 28px; background: var(--cotton); }
 }
+
+#title:focus { outline: none; }
+#note:empty { display: none; }
+#note { margin-bottom: 1rem; }

@@ -413,5 +413,17 @@ Also: song of `SONG_MAX + 1` bytes and photo of `PHOTO_MAX + 1` bytes give `size
 - Confirmed from Vercel's documentation on 2026-12-28: `ttlDays` (1 to 730) deletes a file automatically, at UTC midnight, never early. No clean-up job is needed.
 - Confirmed from the same documentation: a plain `PUT` to a signed address is supported for a private store, and the file type is taken from the pathname's extension.
 - Changed after review: uploads are signed with `ttlDays` 1 and extended to 91 with `setTtl` when the gift is made, so abandoned files go after about a day.
-- Still to prove on the real store: the `PUT` from a browser on our own site (CORS), an MP3 the phone reports as `application/octet-stream`, an M4A, that files land as private, and `setTtl`.
-- Task 1 adds its results here.
+- Proved on the real private store on 2026-12-28:
+
+| Check | Result |
+|---|---|
+| Browser `PUT` from the deployed site, photo and an MP3 reported as `application/octet-stream` | works; CORS allows any origin |
+| M4A upload | 200, stored as `audio/mp4` |
+| Second `PUT` to the same address; file over the size limit | refused (400; 403) |
+| Reading a file without a signature | refused (403) |
+| Expiry before / after the gift is made | about 1 day / 91 days |
+| Song from its signed address | plays; range requests give 206 |
+| Delete | gift gives 404, its files are gone |
+| A signed file address fetched before deletion | can still answer from the cache right after deletion |
+
+- Not yet checked: a real iPhone and Android phone, and Zalo and Messenger.

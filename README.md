@@ -38,6 +38,13 @@ The project needs:
 Storage, uploads and downloads count towards the Vercel plan and can cost money.
 Check the project's usage in Vercel from time to time.
 
+The project is not connected to GitHub, so pushing does not release anything. To
+release the current folder:
+
+```bash
+npx vercel deploy --prod
+```
+
 ## Remove a reported gift
 
 The gift's id is the part of its link after `/g/`. In Vercel, open the Blob store

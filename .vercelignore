@@ -1,0 +1,8 @@
+# The site needs none of these, so they are never uploaded to Vercel
+.idea
+.idx
+.superpowers
+docs
+flower.png
+image
+tests

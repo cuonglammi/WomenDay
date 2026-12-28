@@ -85,6 +85,15 @@ test.each([['photo', { photo: HTML }], ['mp3', { song: HTML }], ['m4a', { song: 
         expect(await store.list('gifts/')).toEqual([]);
     });
 
+test('one bad file removes the good one uploaded with it', async () => {
+    await expect(make({ photo: HTML, song: MP3 })).rejects.toMatchObject({ code: 'invalid' });
+    expect(await store.list('gifts/')).toEqual([]);
+});
+
+test('refuses to run without a secret for the daily limit', () => {
+    expect(() => createGifts({ store, limitSecret: undefined })).toThrow('LIMIT_SECRET');
+});
+
 test('MP3 without a tag, and M4A, are accepted', async () => {
     expect(await make({ song: bytes(0xff, 0xfb, 0x90) })).toHaveProperty('id');
     expect(await make({ song: M4A, ext: 'm4a' })).toHaveProperty('id');

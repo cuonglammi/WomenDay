@@ -1,0 +1,20 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "framework": null,
+    "outputDirectory": "public",
+    "rewrites": [
+        { "source": "/g/:id", "destination": "/gift.html" },
+        { "source": "/xoa/:id", "destination": "/delete.html" }
+    ],
+    "redirects": [{ "source": "/test.html", "destination": "/", "permanent": false }],
+    "headers": [
+        {
+            "source": "/(g|xoa)/(.*)",
+            "headers": [
+                { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+                { "key": "Referrer-Policy", "value": "no-referrer" }
+            ]
+        },
+        { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }] }
+    ]
+}

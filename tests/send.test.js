@@ -3,7 +3,7 @@ import { sendGift } from '../public/send.js';
 const ORIGIN = 'https://gift.test';
 const fields = { message: 'Chào em' };
 const photo = { size: 100 };
-const song = { file: { size: 300 }, ext: 'm4a' };
+const song = { file: new File(['a'.repeat(300)], 'a.m4a', { type: 'video/mp4' }), ext: 'm4a' };
 const reply = (status, body) => ({ ok: status < 400, status, json: async () => body });
 
 function server({ finish = reply(201, { id: 'ID', key: 'KEY' }), begin, put } = {}) {
@@ -26,10 +26,18 @@ test('uploads first, then makes the gift, then gives both links', async () => {
     expect(site.calls).toEqual([
         ['/api/uploads', { photo: { bytes: 100 }, song: { bytes: 300, ext: 'm4a' } }],
         ['photo-url', photo],
-        ['song-url', song.file],
+        ['song-url', expect.any(Blob)],
         ['/api/gifts', { id: 'ID', fields, photo: true, song: 'm4a' }]
     ]);
 });
+
+test.each([['mp3', '', 'audio/mpeg'], ['mp3', 'application/octet-stream', 'audio/mpeg'], ['m4a', 'video/mp4', 'audio/mp4']])(
+    'a .%s the phone calls "%s" is uploaded as %s', async (ext, type, expected) => {
+        const site = server();
+        await sendGift({ fields, photo: null, song: { file: new File(['nhạc'], `a.${ext}`, { type }), ext } }, site);
+        const [, sent] = site.calls.find(([url]) => url === 'song-url');
+        expect([sent.type, await sent.text()]).toEqual([expected, 'nhạc']);
+    });
 
 test('text alone uploads nothing', async () => {
     const site = server();

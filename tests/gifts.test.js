@@ -128,6 +128,30 @@ test('60 starts a day per address', async () => {
     await expect(gifts.start({}, IP)).rejects.toMatchObject({ code: 'limit' });
 });
 
+test('many requests at once cannot slip past the daily limits', async () => {
+    const outcomes = await Promise.allSettled(Array.from({ length: 100 }, () => gifts.start({}, IP)));
+    const ids = outcomes.filter(one => one.status === 'fulfilled').map(one => one.value.id);
+    expect(ids.length).toBeLessThanOrEqual(60);
+
+    const other = '198.51.100.1';
+    const started = [];
+    for (let i = 0; i < 40; i++) started.push((await gifts.start({}, other)).id);
+    await Promise.allSettled(started.map(id => gifts.finish({ id, fields: TEXT, photo: false, song: null }, other)));
+    expect((await store.list('gifts/')).length).toBeLessThanOrEqual(20);
+});
+
+test('failed attempts do not use up the 20 gifts', async () => {
+    for (let i = 0; i < 20; i++) await expect(make({ photo: HTML })).rejects.toMatchObject({ code: 'invalid' });
+    expect(await make()).toHaveProperty('id');
+});
+
+test('uploads are kept one day until the gift is made, then outlast it', async () => {
+    const { id } = await gifts.start({ photo: { bytes: 5 } }, IP);
+    expect(store.ttl.get(`gifts/${id}/photo.jpg`)).toBe(1);
+    const made = await make({ photo: JPEG, song: MP3 });
+    expect(['photo.jpg', 'song.mp3', 'gift.json'].map(name => store.ttl.get(`gifts/${made.id}/${name}`))).toEqual([91, 91, 90]);
+});
+
 test('the address itself is never stored', async () => {
     await make();
     expect([...store.files].flat().map(String).join()).not.toContain(IP);

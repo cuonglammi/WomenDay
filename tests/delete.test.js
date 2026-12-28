@@ -6,9 +6,11 @@ import { startDelete } from '../public/delete.js';
 const page = readFileSync('public/delete.html', 'utf8').replace(/<script[\s\S]*?<\/script>/g, '');
 const $ = id => document.getElementById(id);
 const settle = () => new Promise(resolve => setTimeout(resolve));
+const KEY = 'abcdefghijklmnopqrstuv';
+const PARTIAL = 'Liên kết xóa chưa đầy đủ. Hãy sao chép lại toàn bộ liên kết.';
 let fetch;
 
-function open(hash = '#KEY') {
+function open(hash = `#${KEY}`) {
     document.documentElement.innerHTML = page;
     startDelete({ document, location: { pathname: '/xoa/ID', hash }, fetch });
 }
@@ -29,17 +31,17 @@ test('tapping twice sends one request, with the key in a header', async () => {
     $('remove').click();
     $('remove').click();
     await settle();
-    expect(fetch.mock.calls).toEqual([['/api/gifts/ID', { method: 'DELETE', headers: { 'X-Gift-Key': 'KEY' } }]]);
+    expect(fetch.mock.calls).toEqual([['/api/gifts/ID', { method: 'DELETE', headers: { 'X-Gift-Key': KEY } }]]);
     expect($('title').textContent).toBe('Đã xóa quà. Liên kết không còn mở được.');
     expect($('remove').hidden).toBe(true);
     expect(document.activeElement).toBe($('title'));
 });
 
-test('a gift that is already gone', async () => {
+test('a gift that is not found is never called deleted', async () => {
     fetch.mockResolvedValue({ ok: false, status: 404 });
     open();
     await press();
-    expect($('title').textContent).toBe('Món quà này không còn ở đây.');
+    expect($('title').textContent).toBe('Không tìm thấy quà. Nếu quà vẫn mở được, hãy sao chép lại toàn bộ liên kết xóa.');
     expect($('remove').hidden).toBe(true);
 });
 
@@ -57,8 +59,8 @@ test.each([
     expect($('note').textContent).toBe('');
 });
 
-test.each(['', '#'])('a link without its key (%j) offers no button', hash => {
+test.each(['', '#', `#${KEY.slice(0, 21)}`, `#${KEY}.`])('a link with a damaged key (%j) offers no button', hash => {
     open(hash);
-    expect($('title').textContent).toBe('Liên kết xóa chưa đầy đủ. Hãy sao chép lại toàn bộ liên kết.');
+    expect($('title').textContent).toBe(PARTIAL);
     expect($('remove').hidden).toBe(true);
 });

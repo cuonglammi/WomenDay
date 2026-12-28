@@ -411,4 +411,7 @@ Also: song of `SONG_MAX + 1` bytes and photo of `PHOTO_MAX + 1` bytes give `size
 ## Storage findings
 
 - Confirmed from Vercel's documentation on 2026-12-28: `ttlDays` (1 to 730) deletes a file automatically, at UTC midnight, never early. No clean-up job is needed.
+- Confirmed from the same documentation: a plain `PUT` to a signed address is supported for a private store, and the file type is taken from the pathname's extension.
+- Changed after review: uploads are signed with `ttlDays` 1 and extended to 91 with `setTtl` when the gift is made, so abandoned files go after about a day.
+- Still to prove on the real store: the `PUT` from a browser on our own site (CORS), an MP3 the phone reports as `application/octet-stream`, an M4A, that files land as private, and `setTtl`.
 - Task 1 adds its results here.

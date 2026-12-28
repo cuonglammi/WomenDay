@@ -46,8 +46,13 @@ export function createHandkerchief(document) {
     }
 
     function play() {
-        song?.audio.play().catch(error => {
-            musicButton.hidden = true;
+        const audio = song?.audio;
+        audio?.play().catch(error => {
+            // AbortError: người nhận tắt nhạc, hoặc nhạc được thay, khi bài hát còn đang tải
+            if (error.name === 'AbortError' || audio !== song?.audio) return;
+            // NotAllowedError: ứng dụng chặn tiếng, chạm thêm lần nữa thường sẽ phát được
+            musicButton.hidden = error.name !== 'NotAllowedError';
+            musicButton.textContent = 'Bật nhạc';
             console.warn('Không phát được nhạc:', error);
         });
     }

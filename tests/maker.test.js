@@ -122,6 +122,33 @@ test('song problems, and removing a song', async () => {
     expect($('songView').hidden).toBe(true);
 });
 
+test.each([['song', 'removeSong', 'a.wav', 'Chọn tệp MP3 hoặc M4A.'], ['photo', 'removePhoto', 'a.gif', 'Chọn ảnh JPEG, PNG hoặc WebP.']])(
+    'a refused %s stops the gift, says why, and can be given up', async (id, remove, name, text) => {
+        prepare.mockRejectedValue(new FileProblem('type'));
+        write('message', 'a');
+        await choose(id, name, '');
+        await submit();
+        expect(send).not.toHaveBeenCalled();
+        expect($('status').textContent).toBe(text);
+        expect($(remove).hidden).toBe(false);
+        $(remove).click();
+        expect([errorOf(id), $('status').textContent, $(remove).hidden]).toEqual(['', '', true]);
+        await submit();
+        expect(send.mock.calls[0][0][id]).toBeNull();
+    });
+
+test('a refused second choice keeps the first file, and the gift can be sent', async () => {
+    const good = await choose('song', 'good.mp3', '');
+    await choose('song', 'bad.wav', '');
+    await choose('photo');
+    prepare.mockRejectedValue(new FileProblem('type'));
+    await choose('photo', 'bad.gif', 'image/gif');
+    expect([$('songName').textContent, $('photoView').hidden]).toEqual(['good.mp3', false]);
+    write('message', 'a');
+    await submit();
+    expect(send.mock.calls[0][0]).toMatchObject({ photo: expect.any(Blob), song: { file: good, ext: 'mp3' } });
+});
+
 test('creating waits for a photo still being prepared', async () => {
     let finish;
     prepare.mockReturnValue(new Promise(resolve => { finish = resolve; }));

@@ -35,6 +35,14 @@ export function createMaker(document, { send = sendGift, prepare = preparePhoto,
         else $(id).removeAttribute('aria-invalid');
     }
 
+    // Tệp bị từ chối cũng có nút bỏ, để người gửi có thể tiếp tục mà không cần tệp đó
+    function setFileError(id, text) {
+        setError(id, text);
+        $('removePhoto').hidden = !photo && !$('photoError').textContent;
+        $('removeSong').hidden = !song && !$('songError').textContent;
+        $('status').textContent = '';
+    }
+
     function showFieldErrors(errors) {
         for (const name of names) {
             const code = errors[name];
@@ -64,21 +72,21 @@ export function createMaker(document, { send = sendGift, prepare = preparePhoto,
         photo = blob && { blob, url: URL.createObjectURL(blob) };
         if (photo) $('photoView').src = photo.url;
         else $('photoView').removeAttribute('src');
-        $('photoView').hidden = $('removePhoto').hidden = $('captionField').hidden = !photo;
+        $('photoView').hidden = $('captionField').hidden = !photo;
         $('photoLabel').textContent = photo ? 'Đổi ảnh' : 'Chọn ảnh';
         updatePreviewSoon();
     }
 
     async function takePhoto(file) {
         const turn = ++photoTurn;
-        setError('photo', '');
+        setFileError('photo', '');
         try {
             const blob = await prepare(file);
-            if (turn === photoTurn) setPhoto(blob);
-        } catch (problem) {
             if (turn !== photoTurn) return;
-            setPhoto(null);
-            setError('photo', PHOTO_PROBLEMS[problem.code] ?? PHOTO_PROBLEMS.unreadable);
+            setPhoto(blob);
+            setFileError('photo', '');
+        } catch (problem) {
+            if (turn === photoTurn) setFileError('photo', PHOTO_PROBLEMS[problem.code] ?? PHOTO_PROBLEMS.unreadable);
         }
     }
 
@@ -90,6 +98,7 @@ export function createMaker(document, { send = sendGift, prepare = preparePhoto,
         photoTurn++;
         $('photo').value = '';
         setPhoto(null);
+        setFileError('photo', '');
         $('photo').focus();
     });
 
@@ -100,7 +109,7 @@ export function createMaker(document, { send = sendGift, prepare = preparePhoto,
         if (song) $('songPlayer').src = song.url;
         else $('songPlayer').removeAttribute('src');
         $('songName').textContent = file?.name ?? '';
-        $('songView').hidden = $('removeSong').hidden = !song;
+        $('songView').hidden = !song;
         $('songLabel').textContent = song ? 'Đổi nhạc' : 'Chọn nhạc';
         updatePreviewSoon();
     }
@@ -108,17 +117,17 @@ export function createMaker(document, { send = sendGift, prepare = preparePhoto,
     $('song').addEventListener('change', () => {
         const [file] = $('song').files;
         if (!file) return;
-        setError('song', '');
         try {
             setSong(file, checkSong(file).ext);
+            setFileError('song', '');
         } catch (problem) {
-            setSong(null);
-            setError('song', SONG_PROBLEMS[problem.code] ?? SONG_PROBLEMS.unreadable);
+            setFileError('song', SONG_PROBLEMS[problem.code] ?? SONG_PROBLEMS.unreadable);
         }
     });
     $('removeSong').addEventListener('click', () => {
         $('song').value = '';
         setSong(null);
+        setFileError('song', '');
         $('song').focus();
     });
 
@@ -180,10 +189,13 @@ export function createMaker(document, { send = sendGift, prepare = preparePhoto,
         setSending(true);
         await photoReady; // ảnh có thể vẫn đang được thu nhỏ
         const { fields, errors } = entered();
-        const badFile = ['photo', 'song'].find(name => $(`${name}Error`).textContent);
+        const badFile = [!photo && 'photo', !song && 'song'].find(name => name && $(`${name}Error`).textContent);
         if (Object.keys(errors).length || badFile) {
             setSending(false);
-            if (!showFieldErrors(errors)) $(badFile).focus();
+            if (!showFieldErrors(errors)) {
+                $(badFile).focus();
+                $('status').textContent = $(`${badFile}Error`).textContent;
+            }
             return;
         }
 

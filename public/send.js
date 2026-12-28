@@ -18,6 +18,9 @@ export function putFile(url, blob, onProgress) {
     });
 }
 
+// Điện thoại có thể báo sai hoặc bỏ trống loại tệp, mà kho chỉ nhận đúng các loại này.
+const SONG_TYPES = { mp3: 'audio/mpeg', m4a: 'audio/mp4' };
+
 export async function sendGift({ fields, photo, song }, {
     fetch = globalThis.fetch.bind(globalThis), put = putFile, onProgress = () => {}, origin = globalThis.location?.origin
 } = {}) {
@@ -26,7 +29,7 @@ export async function sendGift({ fields, photo, song }, {
         ...(song && { song: { bytes: song.file.size, ext: song.ext } })
     });
 
-    const files = [photo && [uploads.photo, photo], song && [uploads.song, song.file]].filter(Boolean);
+    const files = [photo && [uploads.photo, photo], song && [uploads.song, song.file.slice(0, song.file.size, SONG_TYPES[song.ext])]].filter(Boolean);
     const total = files.reduce((sum, [, blob]) => sum + blob.size, 0);
     let sent = 0;
     for (const [url, blob] of files) {

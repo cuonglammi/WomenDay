@@ -90,6 +90,26 @@ test('a song that fails does not stop the gift', async () => {
     expect($('music').hidden).toBe(true);
 });
 
+test('turning the song off while it loads leaves a way to turn it on', async () => {
+    let refuse;
+    play.mockImplementation(function () {
+        this.dispatchEvent(new window.Event('play'));
+        return new Promise((_, reject) => { refuse = reject; });
+    });
+    cloth.setGift(GIFT);
+    await open();
+    refuse(Object.assign(new Error(), { name: 'AbortError' })); // what pause() does to a pending play()
+    await settle();
+    expect($('music').hidden).toBe(false);
+});
+
+test('an app that blocks sound offers to turn the song on', async () => {
+    play.mockRejectedValue(Object.assign(new Error(), { name: 'NotAllowedError' }));
+    cloth.setGift(GIFT);
+    await open();
+    expect([$('music').hidden, $('music').textContent]).toEqual([false, 'Bật nhạc']);
+});
+
 test('photo and letter can be visited back and forth', async () => {
     cloth.setGift(GIFT);
     await open();

@@ -26,7 +26,7 @@ body.folded { overflow: hidden; }
 
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--rose); outline-offset: 4px; }
-h1:focus, figure:focus { outline: none; }
+h1:focus, figure:focus, section:focus { outline: none; }
 
 /* Mặt trong khăn, đường viền khâu chạy quanh */
 .cloth {
@@ -47,7 +47,8 @@ h1:focus, figure:focus { outline: none; }
     pointer-events: none;
 }
 
-.letter { width: min(100%, 35rem); }
+.letter { width: min(100%, 35rem); overflow-wrap: anywhere; }
+.message { white-space: pre-line; }
 .letter-spray { display: block; width: clamp(150px, 26vmin, 230px); margin: 0 0 1rem -.75rem; }
 .letter h1 {
     font: 700 clamp(2.1rem, 1.5rem + 2.6vw, 3.25rem)/1.35 var(--script);
@@ -77,13 +78,17 @@ h1:focus, figure:focus { outline: none; }
 .stitched:focus-visible { outline: 3px solid var(--rose); outline-offset: 4px; }
 
 .photo { display: grid; justify-items: start; }
-.photo figure { width: min(76vw, 37svh, 26rem); min-width: 13rem; }
-.frame { position: relative; padding: 10px; border: 2px dashed var(--thread); }
-.frame img { display: block; width: 100%; height: auto; }
-.frame .motif { position: absolute; width: 46%; }
-.frame-top { top: -10%; right: -11%; }
-.frame-bottom { bottom: -10%; left: -11%; rotate: 180deg; }
-.photo figcaption { font: 400 1.375rem/1.5 var(--script); color: var(--thread-deep); margin-top: 2.75rem; }
+.photo figure { width: min-content; min-width: min(13rem, 76vw); }
+.frame { position: relative; width: fit-content; padding: 10px; border: 2px dashed var(--thread); }
+.frame img { display: block; width: auto; height: auto; max-width: calc(76vw - 24px); max-height: 64vh; max-height: 64svh; }
+.frame .motif { position: absolute; width: clamp(90px, 46%, 180px); }
+.frame-top { top: 0; right: 0; translate: 24% -56%; }
+.frame-bottom { bottom: 0; left: 0; translate: -24% 56%; rotate: 180deg; }
+.photo figcaption { font: 400 1.375rem/1.5 var(--script); color: var(--thread-deep); margin-top: 2.75rem; overflow-wrap: anywhere; }
+
+.problem { text-align: center; font: 400 1.75rem/1.5 var(--script); color: var(--thread-deep); }
+.problem .stitched { font: 500 1.0625rem/1.75 "Be Vietnam Pro", sans-serif; margin-top: 1.25rem; }
+.no-script { padding: 3rem; text-align: center; }
 
 .music { position: fixed; z-index: 2; right: calc(var(--hem) * 1.8); top: calc(var(--hem) * 1.8); }
 
@@ -96,9 +101,11 @@ h1:focus, figure:focus { outline: none; }
     padding: 0;
     border: 0;
     background: none;
+    color: var(--hair);
     overflow: hidden;
     -webkit-tap-highlight-color: transparent;
 }
+.cover:disabled { cursor: default; }
 .cover:focus-visible { outline-offset: -10px; }
 .flap { position: absolute; inset: 0; filter: drop-shadow(0 1px 5px rgb(58 38 32 / .3)); }
 .fabric { position: absolute; inset: 0; background: var(--weave), var(--wash); }
@@ -116,9 +123,11 @@ h1:focus, figure:focus { outline: none; }
     position: absolute;
     inset: 9% 0 auto;
     text-align: center;
-    font: 700 clamp(3rem, 13vmin, 7rem)/1.3 var(--script);
+    font: 700 calc(clamp(3rem, 13vmin, 7rem) * var(--fit, 1))/1.3 var(--script);
+    white-space: nowrap;
     color: var(--thread-deep);
 }
+.dedication span { display: block; }
 /* Chữ thêu đặc: các sợi chỉ chéo sát nhau */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     .dedication {
@@ -156,11 +165,12 @@ h1:focus, figure:focus { outline: none; }
 @keyframes knot { to { opacity: 1; } }
 
 @media (orientation: landscape) and (min-width: 800px) {
-    .photo figure { width: auto; display: grid; grid-template-columns: min(26rem, 42svh) minmax(12rem, 20rem); gap: clamp(3.5rem, 8vw, 7rem); align-items: end; }
+    .photo figure { width: auto; display: grid; grid-template-columns: auto minmax(12rem, 20rem); gap: clamp(3.5rem, 8vw, 7rem); align-items: end; }
+    .frame img { max-width: 45vw; max-height: 68vh; max-height: 68svh; }
     .photo figcaption { font-size: 1.875rem; }
     .photo .actions { justify-self: end; width: min(20rem, 100%); }
 }
 @media (orientation: landscape) {
-    .dedication { top: 6%; font-size: clamp(2.25rem, 10.5vmin, 7rem); }
+    .dedication { top: 6%; font-size: calc(clamp(2.25rem, 10.5vmin, 7rem) * var(--fit, 1)); }
     .fabric .clasp { top: 45%; }
 }

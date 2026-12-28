@@ -1,7 +1,4 @@
-// Đường dẫn bài hát, ví dụ './music/music.mp3'. Để trống nếu không có nhạc.
-const MUSIC = '';
-
-// ---------- Họa tiết thêu ----------
+// Họa tiết thêu: hoa và lá được vẽ bằng những đường chỉ
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const at = (x, y, angle, r) => {
     const a = angle * Math.PI / 180;
@@ -49,7 +46,7 @@ const MOTIFS = {
     }
 };
 
-function embroider(svg) {
+export function embroider(svg) {
     const motif = MOTIFS[svg.dataset.motif];
     svg.setAttribute('viewBox', motif.box);
     let delay = 0;
@@ -73,56 +70,4 @@ function embroider(svg) {
             add('circle', { cx, cy, r: size * 0.075, class: 'knot' }, 0.02);
         }
     });
-}
-
-document.querySelectorAll('[data-motif]').forEach(embroider);
-
-// ---------- Mở khăn, đọc thư, xem ảnh ----------
-const cover = document.getElementById('cover');
-const cloth = document.getElementById('cloth');
-const letter = document.getElementById('letter');
-const photo = document.getElementById('photo');
-const musicButton = document.getElementById('music');
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-cloth.inert = true;
-document.body.classList.add('folded');
-
-const sew = section => section.querySelectorAll('.motif').forEach(m => m.classList.add('sewing'));
-
-function show(section, other, focusTarget) {
-    other.hidden = true;
-    section.hidden = false;
-    scrollTo(0, 0);
-    sew(section);
-    section.querySelector(focusTarget).focus({ preventScroll: true });
-}
-
-function finishOpening() {
-    cover.remove();
-    cloth.inert = false;
-    document.body.classList.remove('folded');
-    letter.querySelector('h1').focus({ preventScroll: true });
-}
-
-cover.addEventListener('click', () => {
-    startMusic();
-    cover.classList.add('opening');
-    setTimeout(() => sew(letter), calm ? 0 : 700);
-    setTimeout(finishOpening, calm ? 0 : 1600);
-}, { once: true });
-
-document.getElementById('toPhoto').addEventListener('click', () => show(photo, letter, 'figure'));
-document.getElementById('toLetter').addEventListener('click', () => show(letter, photo, 'h1'));
-
-// ---------- Nhạc ----------
-function startMusic() {
-    if (!MUSIC) return;
-    const audio = new Audio(MUSIC);
-    audio.loop = true;
-    audio.volume = 0.6;
-    audio.addEventListener('play', () => { musicButton.hidden = false; musicButton.textContent = 'Tắt nhạc'; });
-    audio.addEventListener('pause', () => { musicButton.textContent = 'Bật nhạc'; });
-    musicButton.addEventListener('click', () => audio.paused ? audio.play() : audio.pause());
-    audio.play().catch(error => console.warn('Không phát được nhạc:', error));
 }

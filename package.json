@@ -1,15 +1,23 @@
 {
   "name": "womenday",
   "version": "1.0.0",
-  "main": "index.js",
   "scripts": {
-    "test": "jest --passWithNoTests"
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --passWithNoTests"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "devDependencies": {
-    "jest": "^30.3.0"
+    "jest": "^30.3.0",
+    "jest-environment-jsdom": "^30.5.2"
+  },
+  "dependencies": {
+    "@vercel/blob": "^3.0.1"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
   }
 }

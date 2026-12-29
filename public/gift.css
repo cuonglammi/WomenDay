@@ -1,0 +1,176 @@
+:root {
+    --wash: #C9DAE8;
+    --cotton: #F7F9FA;
+    --thread: #4F78A8;
+    --thread-deep: #385D89;
+    --leaf: #6F7F3A;
+    --rose: #B5606A;
+    --hair: #3A2620;
+
+    --weave:
+        repeating-linear-gradient(0deg, rgb(56 93 137 / .05) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgb(56 93 137 / .05) 0 1px, transparent 1px 3px);
+    --script: "Charm", cursive;
+    --hem: clamp(12px, 2.4vmin, 24px);
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+    background: var(--weave), var(--cotton);
+    color: var(--hair);
+    font: 400 1.0625rem/1.75 "Be Vietnam Pro", sans-serif;
+}
+body.folded { overflow: hidden; }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 4px; }
+h1:focus, figure:focus, section:focus { outline: none; }
+
+/* Mặt trong khăn, đường viền khâu chạy quanh */
+.cloth {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: calc(var(--hem) * 2 + 8px);
+    position: relative;
+    overflow: hidden;
+}
+.cloth::before {
+    content: "";
+    position: absolute;
+    inset: var(--hem);
+    border: 2px dashed var(--thread);
+    border-radius: 3px;
+    pointer-events: none;
+}
+
+.letter { width: min(100%, 35rem); overflow-wrap: anywhere; }
+.message { white-space: pre-line; }
+.letter-spray { display: block; width: clamp(150px, 26vmin, 230px); margin: 0 0 1rem -.75rem; }
+.letter h1 {
+    font: 700 clamp(2.1rem, 1.5rem + 2.6vw, 3.25rem)/1.35 var(--script);
+    color: var(--thread-deep);
+    text-wrap: balance;
+    margin-bottom: 1.25rem;
+}
+.letter .signature {
+    font: 400 1.5rem/1.5 var(--script);
+    color: var(--rose);
+    margin-top: 1.25rem;
+}
+.actions { margin-top: 1.75rem; }
+
+.stitched {
+    min-height: 48px;
+    padding: .5rem 1.4rem;
+    font-weight: 500;
+    color: var(--cotton);
+    background: var(--thread-deep);
+    border: 0;
+    border-radius: 4px;
+    outline: 1.5px dashed var(--cotton);
+    outline-offset: -6px;
+}
+.stitched:hover { background: var(--hair); }
+.stitched:focus-visible { outline: 3px solid var(--rose); outline-offset: 4px; }
+
+.photo { display: grid; justify-items: start; }
+.photo figure { width: min-content; min-width: min(13rem, 76vw); }
+.frame { position: relative; width: fit-content; padding: 10px; border: 2px dashed var(--thread); }
+.frame img { display: block; width: auto; height: auto; max-width: calc(76vw - 24px); max-height: 64vh; max-height: 64svh; }
+.frame .motif { position: absolute; width: clamp(90px, 46%, 180px); }
+.frame-top { top: 0; right: 0; translate: 24% -56%; }
+.frame-bottom { bottom: 0; left: 0; translate: -24% 56%; rotate: 180deg; }
+.photo figcaption { font: 400 1.375rem/1.5 var(--script); color: var(--thread-deep); margin-top: 2.75rem; overflow-wrap: anywhere; }
+
+.problem { text-align: center; font: 400 1.75rem/1.5 var(--script); color: var(--thread-deep); }
+.problem .stitched { font: 500 1.0625rem/1.75 "Be Vietnam Pro", sans-serif; margin-top: 1.25rem; }
+.no-script { padding: 3rem; text-align: center; }
+
+.music { position: fixed; z-index: 2; right: calc(var(--hem) * 1.8); top: calc(var(--hem) * 1.8); }
+
+/* Mặt ngoài: khăn gấp phủ kín màn hình */
+.cover {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--hair);
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+}
+.cover:disabled { cursor: default; }
+.cover:focus-visible { outline-offset: -10px; }
+.flap { position: absolute; inset: 0; filter: drop-shadow(0 1px 5px rgb(58 38 32 / .3)); }
+.fabric { position: absolute; inset: 0; background: var(--weave), var(--wash); }
+.left .fabric   { clip-path: polygon(0 0, 50.5% 50%, 0 100%); transform-origin: left; }
+.right .fabric  { clip-path: polygon(100% 0, 49.5% 50%, 100% 100%); transform-origin: right; }
+.bottom .fabric { clip-path: polygon(0 100%, 50% 46%, 100% 100%); transform-origin: bottom; }
+.top .fabric    { clip-path: polygon(0 0, 50% 58%, 100% 0); transform-origin: top; }
+
+.hem { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hem path { fill: none; stroke: var(--cotton); stroke-width: 2.5; stroke-dasharray: 9 6; vector-effect: non-scaling-stroke; }
+.fabric .motif { position: absolute; width: clamp(54px, 11vmin, 100px); }
+.fabric .clasp { width: clamp(76px, 15vmin, 130px); left: 50%; top: 43%; translate: -50% -50%; }
+
+.dedication {
+    position: absolute;
+    inset: 9% 0 auto;
+    text-align: center;
+    font: 700 calc(clamp(3rem, 13vmin, 7rem) * var(--fit, 1))/1.3 var(--script);
+    white-space: nowrap;
+    color: var(--thread-deep);
+}
+.dedication span { display: block; }
+/* Chữ thêu đặc: các sợi chỉ chéo sát nhau */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .dedication {
+        color: transparent;
+        background: repeating-linear-gradient(-62deg, var(--thread-deep) 0 2px, #6F97C4 2px 3px);
+        -webkit-background-clip: text;
+        background-clip: text;
+    }
+}
+.hint { position: absolute; inset: auto 0 calc(9% + env(safe-area-inset-bottom)); text-align: center; font-weight: 500; }
+
+/* Họa tiết thêu: mỗi cánh hoa là một sợi chỉ liền */
+.motif { overflow: visible; }
+.motif path { fill: none; stroke-linejoin: round; stroke-dasharray: 1 1; }
+.t-blue { stroke: var(--thread); }
+.t-rose { stroke: var(--rose); }
+.t-blue-deep { stroke: #2C4A70; }
+.t-rose-deep { stroke: #84404A; }
+.t-leaf { stroke: var(--leaf); }
+.knot { fill: var(--cotton); stroke: var(--hair); stroke-width: .5; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .opening .fabric { transition: transform .95s cubic-bezier(.5, 0, .7, .4); }
+    .opening .top .fabric    { transform: perspective(1400px) rotateX(100deg); }
+    .opening .right .fabric  { transform: perspective(1400px) rotateY(100deg);  transition-delay: .3s; }
+    .opening .left .fabric   { transform: perspective(1400px) rotateY(-100deg); transition-delay: .45s; }
+    .opening .bottom .fabric { transform: perspective(1400px) rotateX(-100deg); transition-delay: .6s; }
+
+    .cloth .motif path { stroke-dashoffset: 1; }
+    .cloth .motif .knot { opacity: 0; }
+    .cloth .sewing path { animation: sew .7s ease-in-out var(--d) forwards; }
+    .cloth .sewing .knot { animation: knot .01s linear var(--d) forwards; }
+}
+@keyframes sew { to { stroke-dashoffset: 0; } }
+@keyframes knot { to { opacity: 1; } }
+
+@media (orientation: landscape) and (min-width: 800px) {
+    .photo figure { width: auto; display: grid; grid-template-columns: auto minmax(12rem, 20rem); gap: clamp(3.5rem, 8vw, 7rem); align-items: end; }
+    .frame img { max-width: 45vw; max-height: 68vh; max-height: 68svh; }
+    .photo figcaption { font-size: 1.875rem; }
+    .photo .actions { justify-self: end; width: min(20rem, 100%); }
+}
+@media (orientation: landscape) {
+    .dedication { top: 6%; font-size: calc(clamp(2.25rem, 10.5vmin, 7rem) * var(--fit, 1)); }
+    .fabric .clasp { top: 45%; }
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Một chiếc khăn thêu gửi bạn</title>
+    <meta name="description" content="Có người gửi bạn một món quà. Chạm để mở khăn.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#C9DAE8">
+    <meta property="og:title" content="Một chiếc khăn thêu gửi bạn">
+    <meta property="og:description" content="Có người gửi bạn một món quà. Chạm để mở khăn.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Charm:wght@400;700&display=swap">
+    <link rel="stylesheet" href="/gift.css">
+</head>
+<body>
+
+<noscript><p class="no-script">Hãy bật JavaScript để mở khăn.</p></noscript>
+
+<!-- Mặt trong của khăn: thư và ảnh. gift.js điền nội dung vào các ô data-field. -->
+<main class="cloth" id="cloth">
+    <section class="letter" id="letter" tabindex="-1">
+        <svg class="motif letter-spray" data-motif="spray" aria-hidden="true"></svg>
+        <h1 data-field="heading" tabindex="-1"></h1>
+        <p class="message" data-field="message"></p>
+        <p class="signature" data-field="signature"></p>
+        <div class="actions"><button type="button" class="stitched" id="toPhoto">Xem ảnh</button></div>
+    </section>
+
+    <section class="photo" id="photo" hidden>
+        <figure tabindex="-1">
+            <div class="frame">
+                <img id="picture" alt="Ảnh trong món quà">
+                <svg class="motif frame-top" data-motif="spray" aria-hidden="true"></svg>
+                <svg class="motif frame-bottom" data-motif="spray" aria-hidden="true"></svg>
+            </div>
+            <figcaption data-field="caption"></figcaption>
+        </figure>
+        <div class="actions"><button type="button" class="stitched" id="toLetter">Đọc lại thư</button></div>
+    </section>
+
+    <section class="problem" id="problem" role="alert" hidden>
+        <p id="problemText"></p>
+        <button type="button" class="stitched" id="retry">Thử lại</button>
+    </section>
+</main>
+
+<!-- Khăn đang gấp: bốn góc gập vào giữa -->
+<button type="button" class="cover" id="cover" disabled>
+    <span class="flap left"><span class="fabric">
+        <svg class="hem" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 L46 50 L0 96"/></svg>
+        <svg class="motif" data-motif="sprig" style="left:4%;top:34%" aria-hidden="true"></svg>
+        <svg class="motif" data-motif="sprig" style="left:12%;top:56%;rotate:70deg" aria-hidden="true"></svg>
+    </span></span>
+    <span class="flap right"><span class="fabric">
+        <svg class="hem" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 4 L54 50 L100 96"/></svg>
+        <svg class="motif" data-motif="sprig" style="right:5%;top:38%;rotate:-60deg" aria-hidden="true"></svg>
+        <svg class="motif" data-motif="sprig" style="right:9%;top:59%;rotate:20deg" aria-hidden="true"></svg>
+    </span></span>
+    <span class="flap bottom"><span class="fabric">
+        <svg class="hem" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 100 L50 50 L96 100"/></svg>
+        <span class="hint" id="hint">Đang chuẩn bị khăn…</span>
+    </span></span>
+    <span class="flap top"><span class="fabric">
+        <svg class="hem" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0 L50 54 L96 0"/></svg>
+        <span class="dedication"><span data-field="to"></span><span data-field="occasion"></span></span>
+        <svg class="motif clasp" data-motif="bloom" aria-hidden="true"></svg>
+    </span></span>
+</button>
+
+<button type="button" class="stitched music" id="music" hidden>Tắt nhạc</button>
+
+<script type="module">
+    import { start } from '/gift.js';
+    start();
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Thêu một chiếc khăn</title>
+    <meta name="description" content="Viết lời chúc, thêm ảnh và bài hát, rồi gửi một chiếc khăn thêu cho người bạn thương.">
+    <meta name="theme-color" content="#F7F9FA">
+    <meta property="og:title" content="Thêu một chiếc khăn">
+    <meta property="og:description" content="Viết lời chúc, thêm ảnh và bài hát, rồi gửi một chiếc khăn thêu cho người bạn thương.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Charm:wght@400;700&display=swap">
+    <link rel="stylesheet" href="/maker.css">
+</head>
+<body>
+<main class="maker">
+    <div class="work">
+        <h1>Thêu một chiếc khăn</h1>
+
+        <form id="form" novalidate>
+            <fieldset id="fields">
+                <div class="pair">
+                    <div class="field">
+                        <label for="to">Gửi đến</label>
+                        <input id="to" autocomplete="off" aria-describedby="toError">
+                        <p class="error" id="toError"></p>
+                    </div>
+                    <div class="field">
+                        <label for="occasion">Dịp</label>
+                        <input id="occasion" autocomplete="off" aria-describedby="occasionError">
+                        <p class="error" id="occasionError"></p>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="heading">Tiêu đề</label>
+                    <input id="heading" autocomplete="off" aria-describedby="headingError">
+                    <p class="error" id="headingError"></p>
+                </div>
+                <div class="field">
+                    <label for="message">Lời chúc</label>
+                    <textarea id="message" rows="7" required placeholder="Ví dụ: Cảm ơn em vì đã luôn ở bên anh." aria-describedby="messageError"></textarea>
+                    <p class="error" id="messageError"></p>
+                </div>
+                <div class="field">
+                    <label for="signature">Ký tên</label>
+                    <input id="signature" autocomplete="off" aria-describedby="signatureError">
+                    <p class="error" id="signatureError"></p>
+                </div>
+
+                <div class="field">
+                    <input class="hidden-input" type="file" id="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="photoError">
+                    <img id="photoView" alt="Ảnh bạn đã chọn" hidden>
+                    <div class="row">
+                        <label class="pick" for="photo" id="photoLabel">Chọn ảnh</label>
+                        <button type="button" class="plain" id="removePhoto" hidden>Bỏ ảnh</button>
+                    </div>
+                    <p class="error" id="photoError" role="alert"></p>
+                </div>
+                <div class="field" id="captionField" hidden>
+                    <label for="caption">Chú thích ảnh</label>
+                    <input id="caption" autocomplete="off" aria-describedby="captionError">
+                    <p class="error" id="captionError"></p>
+                </div>
+
+                <div class="field">
+                    <input class="hidden-input" type="file" id="song" accept=".mp3,.m4a,audio/mpeg,audio/mp4,audio/x-m4a" aria-describedby="songNote songError">
+                    <div id="songView" hidden>
+                        <p id="songName"></p>
+                        <audio id="songPlayer" controls></audio>
+                    </div>
+                    <div class="row">
+                        <label class="pick" for="song" id="songLabel">Chọn nhạc</label>
+                        <button type="button" class="plain" id="removeSong" hidden>Bỏ nhạc</button>
+                    </div>
+                    <p class="note" id="songNote">Chỉ dùng bài hát bạn có quyền chia sẻ.</p>
+                    <p class="error" id="songError" role="alert"></p>
+                </div>
+            </fieldset>
+
+            <div class="finish">
+                <p class="note">Ai có liên kết đều mở được quà. Quà tự xóa sau 90 ngày.</p>
+                <progress id="progress" max="1" value="0" aria-label="Đang tải lên" hidden></progress>
+                <p id="status" role="status"></p>
+                <div class="row">
+                    <button type="submit" class="main" id="create">Tạo liên kết</button>
+                    <button type="button" class="pick" id="openPreview">Xem trước</button>
+                </div>
+            </div>
+        </form>
+
+        <section id="result" hidden>
+            <h2>Khăn đã thêu xong</h2>
+            <div class="field">
+                <label for="giftUrl">Liên kết để gửi</label>
+                <input id="giftUrl" readonly>
+                <div class="row">
+                    <button type="button" class="main" id="copyGift">Sao chép</button>
+                    <button type="button" class="pick" id="share" hidden>Gửi đi</button>
+                </div>
+            </div>
+            <div class="field keep">
+                <label for="deleteUrl">Liên kết xóa quà, chỉ dành cho bạn</label>
+                <p class="note" id="deleteNote">Hãy lưu lại, vì trang này không hiện lại được.</p>
+                <input id="deleteUrl" readonly aria-describedby="deleteNote">
+                <div class="row"><button type="button" class="pick" id="copyDelete">Sao chép</button></div>
+            </div>
+            <p class="note" id="copyNote" role="status"></p>
+            <p><a href="/">Thêu chiếc khăn khác</a></p>
+        </section>
+    </div>
+
+    <dialog class="preview" id="preview" aria-label="Xem trước">
+        <iframe id="previewFrame" title="Chiếc khăn người nhận sẽ thấy"></iframe>
+        <div class="row">
+            <button type="button" class="pick" id="refold">Gấp lại</button>
+            <button type="button" class="pick" id="closePreview">Đóng</button>
+        </div>
+    </dialog>
+</main>
+<noscript><p>Hãy bật JavaScript để tạo quà.</p></noscript>
+<script type="module">
+    import { createMaker } from '/maker.js';
+    createMaker(document);
+</script>
+</body>
+</html>
